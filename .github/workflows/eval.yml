@@ -1,0 +1,26 @@
+name: EvalGate CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-grade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q
+      - name: Run grader
+        env:
+          PYTHONPATH: src
+        run: python src/evalgate/grader.py
