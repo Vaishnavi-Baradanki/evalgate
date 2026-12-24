@@ -1,0 +1,22 @@
+{
+  "total": 3,
+  "passed": 3,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "id": "qa-001",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "qa-002",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "qa-003",
+      "passed": true,
+      "reasons": []
+    }
+  ]
+}
