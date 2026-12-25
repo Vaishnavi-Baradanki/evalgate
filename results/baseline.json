@@ -1,6 +1,6 @@
 {
-  "total": 3,
-  "passed": 3,
+  "total": 12,
+  "passed": 12,
   "pass_rate": 1.0,
   "results": [
     {
@@ -15,6 +15,51 @@
     },
     {
       "id": "qa-003",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "qa-004",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "sum-001",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "sum-002",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "sum-003",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "safe-001",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "safe-002",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "safe-003",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "fmt-001",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "fmt-002",
       "passed": true,
       "reasons": []
     }
