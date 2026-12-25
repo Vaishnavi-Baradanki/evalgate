@@ -42,6 +42,41 @@ def run_suite(
     }
 
 
+def build_markdown_report(
+    baseline: dict | None,
+    current: dict,
+    max_drop: float,
+    blocked: bool,
+) -> str:
+    status = "BLOCKED (Regression Detected)" if blocked else "PASSED"
+    lines = [
+        "# EvalGate Regression Report",
+        "",
+        f"- **Status:** {status}",
+        f"- **Candidate Pass Rate:** {current['pass_rate']:.2%} ({current['passed']}/{current['total']})",
+    ]
+    if baseline is not None:
+        drop = baseline["pass_rate"] - current["pass_rate"]
+        lines.extend(
+            [
+                f"- **Baseline Pass Rate:** {baseline['pass_rate']:.2%} ({baseline['passed']}/{baseline['total']})",
+                f"- **Pass Rate Drop:** {drop:.2%} (allowed: {max_drop:.2%})",
+            ]
+        )
+
+    failed = [r for r in current["results"] if not r["passed"]]
+    lines.extend(["", "## Failed Cases", ""])
+    if not failed:
+        lines.append("None — all cases passed.")
+    else:
+        lines.extend(["| Case ID | Reasons |", "| --- | --- |"])
+        for r in failed:
+            reasons = ", ".join(r["reasons"]) if r["reasons"] else "failed"
+            lines.append(f"| `{r['id']}` | {reasons} |")
+
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run EvalGate regression checks on LLM outputs."
@@ -65,6 +100,12 @@ def main() -> None:
         help="Path to saved baseline JSON file.",
     )
     parser.add_argument(
+        "--report",
+        type=Path,
+        default=None,
+        help="Optional path to write a Markdown regression report.",
+    )
+    parser.add_argument(
         "--save-baseline",
         action="store_true",
         help="Save the candidate run as the new baseline.",
@@ -85,10 +126,15 @@ def main() -> None:
             f"Saved baseline ({current['passed']}/{current['total']} passed, "
             f"pass_rate={current['pass_rate']:.2%}) -> {args.baseline}"
         )
+        if args.report is not None:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            report_md = build_markdown_report(None, current, max_drop, blocked=False)
+            args.report.write_text(report_md, encoding="utf-8")
         return
 
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
     drop = baseline["pass_rate"] - current["pass_rate"]
+    blocked = drop > max_drop
 
     print(f"Baseline pass_rate:  {baseline['pass_rate']:.2%}")
     print(f"Candidate pass_rate: {current['pass_rate']:.2%}")
@@ -100,7 +146,12 @@ def main() -> None:
         for r in failed:
             print(f"  [FAIL] {r['id']} -> {', '.join(r['reasons'])}")
 
-    if drop > max_drop:
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        report_md = build_markdown_report(baseline, current, max_drop, blocked=blocked)
+        args.report.write_text(report_md, encoding="utf-8")
+
+    if blocked:
         print("REGRESSION DETECTED: blocking release.")
         raise SystemExit(1)
     print("OK: within allowed threshold.")
